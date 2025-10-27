@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lotus Hyundai — LinkedIn Content Hub</title>
+  <meta name="description" content="Content planning UI for Lotus Hyundai — LinkedIn post ideas, schedules, and creative assets." />
+  <!-- Tailwind Play CDN (no build) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind config: Hyundai-inspired palette
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            hyundai: {
+              50: '#f3f8fc',
+              100: '#e6f1fb',
+              200: '#bfe0f6',
+              300: '#99cfee',
+              400: '#4faee6',
+              500: '#0077c8', // main blue
+              600: '#005fa0',
+              700: '#004870',
+              800: '#00314a',
+              900: '#001a26'
+            },
+            accent: '#00A3E0'
+          },
+          boxShadow: {
+            'soft-lg': '0 10px 30px rgba(2,6,23,0.12)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Micro animation keyframes */
+    @keyframes floaty { 0% { transform: translateY(0px) } 50% { transform: translateY(-6px) } 100% { transform: translateY(0px) } }
+    .floaty { animation: floaty 4s ease-in-out infinite; }
+    .glass { background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4)); backdrop-filter: blur(6px); }
+  </style>
+</head>
+<body class="bg-hyundai-50 text-hyundai-800 antialiased leading-relaxed">
+  <header class="max-w-6xl mx-auto p-6 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-hyundai-500 to-accent flex items-center justify-center shadow-md text-white font-bold">LH</div>
+      <div>
+        <h1 class="text-2xl font-extrabold">Lotus Hyundai - LinkedIn Content Hub</h1>
+        <p class="text-sm text-hyundai-700">Daily-ready post ideas, micro-formats and content to publish — beautifully packaged.</p>
+      </div>
+    </div>
+    <nav class="flex gap-3">
+      <button id="previewBtn" class="px-4 py-2 bg-hyundai-500 text-white rounded-md shadow hover:scale-105 transform transition">Preview</button>
+      <button id="copyBtn" class="px-4 py-2 bg-white border border-hyundai-300 rounded-md shadow-sm hover:bg-hyundai-100 transition">Copy JSON</button>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left column: Weekly rotation + interactions -->
+    <section class="lg:col-span-2 space-y-6">
+      <div class="p-6 rounded-2xl glass shadow-soft-lg">
+        <div class="flex items-start justify-between">
+          <div>
+            <h2 class="text-xl font-bold">Day-based Weekly Formula</h2>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <!-- Cards for days -->
+          <template id="dayCardTemplate">
+            <div class="day-card p-4 rounded-xl shadow hover:shadow-lg transition transform hover:-translate-y-1 bg-white cursor-pointer" tabindex="0">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-hyundai-100 flex items-center justify-center text-hyundai-700 font-semibold"></div>
+                <div>
+                  <div class="text-sm font-semibold day-name"></div>
+                  <div class="text-xs text-hyundai-600 day-type"></div>
+                </div>
+              </div>
+              <p class="mt-3 text-sm text-hyundai-700 day-desc"></p>
+              <div class="mt-4 flex gap-2">
+                <button class="like-btn px-3 py-1 text-xs border rounded-full">Like</button>
+                <button class="copy-btn px-3 py-1 text-xs bg-hyundai-500 text-white rounded-full">Use</button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+      </div>
+
+      <div class="p-6 rounded-2xl bg-white shadow-soft-lg">
+        <h3 class="text-lg font-bold">Unique Post Ideas - Stand out</h3>
+        <p class="text-sm text-hyundai-700 mt-2">Ideas that competitors rarely do — ready to adapt into reels, carousels or static posts.</p>
+
+        <div id="ideasList" class="mt-4 grid gap-3">
+          <!-- Idea cards injected by JS -->
+        </div>
+      </div>
+
+      <div class="p-6 rounded-2xl glass shadow-soft-lg overflow-hidden">
+        <h3 class="text-lg font-bold">Contents to Avoid</h3>
+        <p class="text-sm text-hyundai-700 mt-2">Keep the brand premium - avoid these common mistakes.</p>
+        <ul id="avoidList" class="mt-4 grid gap-2 md:grid-cols-2"></ul>
+      </div>
+    </section>
+
+    <!-- Right column: Live preview + micro interactions -->
+    <aside class="space-y-6">
+      <div class="p-6 rounded-2xl bg-white shadow-soft-lg sticky top-24">
+        <h4 class="font-bold">Live post preview</h4>
+        <div id="preview" class="mt-4 p-4 border rounded-lg bg-hyundai-50">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-lg bg-hyundai-500 text-white flex items-center justify-center font-bold">LH</div>
+            <div>
+              <div id="previewTitle" class="font-semibold">Motivation on Wheels</div>
+              <div id="previewMeta" class="text-xs text-hyundai-600">Monday • Quote + Car Visual</div>
+            </div>
+          </div>
+          <p id="previewText" class="mt-3 text-sm text-hyundai-700">Turn a short, punchy quote into a shareable image: keep copy <span class="font-medium">under 20 words</span>.</p>
+        </div>
+
+        <div class="mt-4 flex gap-2">
+          <button id="scheduleBtn" class="px-4 py-2 bg-accent text-white rounded-md hover:scale-105 transition">Schedule</button>
+          <button id="exportBtn" class="px-4 py-2 border rounded-md">Export</button>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-2xl glass text-center">
+        <div class="floaty p-4 rounded-lg inline-block">
+          <div class="text-sm font-semibold">Brand Kit</div>
+          <div class="mt-2 flex items-center justify-center gap-2">
+            <div class="w-7 h-7 rounded bg-hyundai-500"></div>
+            <div class="w-7 h-7 rounded bg-accent"></div>
+            <div class="w-7 h-7 rounded bg-hyundai-700"></div>
+          </div>
+          <div class="mt-3 text-xs text-hyundai-700">Primary • Accent • Dark</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="max-w-6xl mx-auto p-6 text-center text-sm text-hyundai-600">
+    © Lotus Hyundai — Content System • Built By Dharun Kumar(SEO & ORM Analyst) with ❤️ for LH Dealership
+  </footer>
+
+  <!-- Toast container -->
+  <div id="toast" class="fixed right-6 bottom-6 hidden bg-hyundai-800 text-white px-4 py-3 rounded shadow">Copied!</div>
+
+  <script>
+    // Content extracted from the user's PDF (embedded here for the UI)
+    const weekly = [
+      { day: 'Monday', type: 'Motivation on Wheels', desc: 'Quote + Car Visual - Inspire + Brand recall' },
+      { day: 'Tuesday', type: 'Tech Tuesday', desc: 'Explain a Hyundai feature (BlueLink, safety tech) - Educate + Value' },
+      { day: 'Wednesday', type: 'Customer Story', desc: 'Delivery / customer story - Trust + human connection' },
+      { day: 'Thursday', type: 'Throwback Drive', desc: 'Show evolution of Hyundai models or dealership journey' },
+      { day: 'Friday', type: 'Fun Friday Poll', desc: 'Engagement poll - SUV vs Sedan etc.' },
+      { day: 'Saturday', type: 'Offer / Test Drive', desc: 'Offer or test drive reel - Conversion' },
+      { day: 'Sunday', type: 'Lifestyle', desc: 'Road trips, car care, scenic drive photo - Shareability' }
+    ];
+
+    const ideas = [
+      'Behind the Wheel Stories - short clips of sales execs sharing delivery experiences',
+      'Know Your Car series - 15s bite-sized Hyundai feature explainers',
+      'Local Love posts - showcase Coimbatore/local landmarks with Hyundai cars',
+      'Meet the Team Mondays - humanize your brand',
+      'Mini Hyundai facts - Did you know? posts about innovation or safety',
+      'AI Concept Hyundai posts - futuristic renders for virality',
+      'Customer POV reels - first-person delivery day captures',
+      'Car care tips - seasonal DIY tips (monsoon protection hacks)',
+      'Reels with trends - use trending sound tied to car life',
+      'What\'s inside a Hyundai - short teardown/reveal of features',
+      'Behind the scenes - staff prepping cars before delivery',
+      'Guess the model challenge - blurred photo quiz, prize = free car wash',
+      'Customer review highlights - turn 5-star reviews into quote cards',
+      'CSR / eco-friendly acts - paperless billing, tree planting',
+      'Showroom transformation time-lapse'
+    ];
+
+    const avoid = [
+      'Low-quality memes or tacky jokes',
+      'Unverified offers or price mismatch posts',
+      'Crowded text-heavy graphics',
+      'Reposting manufacturer content without localization',
+      'Aggressive “BUY NOW” copy',
+      'Negative competitor comparisons',
+      'Sensitive or political posts',
+      'Too many posts about offers'
+    ];
+
+    // Populate day cards
+    const grid = document.querySelector('.mt-6.grid');
+    const template = document.getElementById('dayCardTemplate').content;
+
+    weekly.forEach((w, idx) => {
+      const clone = document.importNode(template, true);
+      clone.querySelector('.day-name').textContent = w.day;
+      clone.querySelector('.day-type').textContent = w.type;
+      clone.querySelector('.day-desc').textContent = w.desc;
+      clone.querySelector('.w-10').textContent = w.day.slice(0,2).toUpperCase();
+
+      const card = clone.querySelector('.day-card');
+      card.addEventListener('click', () => loadPreview(w));
+
+      const likeBtn = clone.querySelector('.like-btn');
+      likeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        likeBtn.classList.toggle('bg-hyundai-500');
+        likeBtn.classList.toggle('text-white');
+        likeBtn.textContent = likeBtn.classList.contains('bg-hyundai-500') ? 'Liked' : 'Like';
+      });
+
+      const copyBtn = clone.querySelector('.copy-btn');
+      copyBtn.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(`${w.type} — ${w.desc}`).then(() => showToast('Copied to clipboard'));
+      });
+
+      grid.appendChild(clone);
+    });
+
+    // Populate ideas
+    const ideasList = document.getElementById('ideasList');
+    ideas.forEach(i => {
+      const d = document.createElement('div');
+      d.className = 'p-3 rounded-lg border hover:shadow transition cursor-pointer';
+      d.innerHTML = `<div class='text-sm font-semibold'>${i.split('—')[0].trim()}</div><div class='text-xs text-hyundai-600 mt-1'>${i.split('—')[1] ? i.split('—')[1].trim(): ''}</div>`;
+      d.addEventListener('click', () => {
+        document.getElementById('previewTitle').textContent = i.split('—')[0].trim();
+        document.getElementById('previewText').textContent = i;
+        showToast('Loaded to preview');
+      });
+      ideasList.appendChild(d);
+    });
+
+    // Avoid list
+    const avoidEl = document.getElementById('avoidList');
+    avoid.forEach(a => {
+      const li = document.createElement('li');
+      li.className = 'text-sm p-2 rounded';
+      li.textContent = a;
+      avoidEl.appendChild(li);
+    });
+
+    // Preview loader
+    function loadPreview(w) {
+      document.getElementById('previewTitle').textContent = w.type;
+      document.getElementById('previewMeta').textContent = `${w.day} • ${w.type}`;
+      document.getElementById('previewText').textContent = w.desc;
+      showToast('Loaded to preview');
+    }
+
+    // Actions
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      const pick = weekly[Math.floor(Math.random()*weekly.length)];
+      loadPreview(pick);
+    });
+
+    document.getElementById('copyPostBtn').addEventListener('click', () => {
+      const text = `${document.getElementById('previewTitle').textContent} — ${document.getElementById('previewText').textContent}`;
+      navigator.clipboard.writeText(text).then(() => showToast('Post text copied'));
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const json = { weekly, ideas, avoid };
+      navigator.clipboard.writeText(JSON.stringify(json, null, 2)).then(() => showToast('JSON copied'));
+    });
+
+    document.getElementById('previewBtn').addEventListener('click', () => {
+      const el = document.getElementById('preview');
+      el.classList.add('ring-4', 'ring-accent', 'ring-opacity-30');
+      setTimeout(() => el.classList.remove('ring-4','ring-accent','ring-opacity-30'), 900);
+    });
+
+    document.getElementById('scheduleBtn').addEventListener('click', () => showToast('Open your scheduler — paste post text'));
+    document.getElementById('exportBtn').addEventListener('click', () => showToast('Exported as PNG (use screen capture)'));
+
+    // Simple toast
+    function showToast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('opacity-100');
+      setTimeout(() => t.classList.add('hidden'), 1300);
+    }
+
+    // Initial load
+    loadPreview(weekly[0]);
+  </script>
+</body>
+</html>
